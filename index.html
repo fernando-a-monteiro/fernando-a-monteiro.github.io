@@ -279,6 +279,92 @@
         }
         .dots button.active { opacity: 1; transform: scale(1.3); background: var(--purple); }
 
+        /* ========== MAPA DE SKILLS (radial) ========== */
+        .skill-map-wrap { margin-top: 4rem; text-align: center; }
+        .map-title { font-weight: 200; font-size: 1.6rem; }
+        .map-title strong { font-weight: 800; }
+        .map-hint { font-size: .85rem; margin: .3rem 0 1.5rem; }
+        /* quadrado responsivo: todas as posições são em % do tamanho dele */
+        .skill-map { position: relative; width: 100%; max-width: 760px; aspect-ratio: 1 / 1; margin: 0 auto; }
+        /* ">" = só o SVG das linhas (filho direto), não os SVGs dos ícones dentro dos círculos */
+        .skill-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+        .map-line { fill: none; stroke-width: 3; stroke-linecap: round; transition: opacity .3s, filter .3s; }
+        .map-arc { fill: none; stroke-width: 26; cursor: pointer; transition: opacity .3s, filter .3s; }
+        .map-center {
+            position: absolute;
+            left: 50%; top: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 800;
+            letter-spacing: .2em;
+            font-size: clamp(.9rem, 2.6vw, 1.4rem);
+            pointer-events: none;
+        }
+        /* nó (círculo): --c é a cor da área, definida pelo script */
+        .map-node {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 68px; height: 68px;
+            padding: 0;
+            border-radius: 50%;
+            background: var(--bg-3);
+            border: 3px solid var(--c);
+            color: #fff;
+            font: inherit;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: opacity .3s, filter .3s, box-shadow .3s, transform .3s;
+        }
+        .map-node img { width: 66%; height: 66%; object-fit: contain; }
+        .map-node i { font-size: 2.1rem; }
+        /* círculo da área: preenchido com a cor dela (como os pontos sólidos da referência) */
+        .map-node.area { width: 44px; height: 44px; background: var(--c); }
+        /* nome da área pode quebrar em 2 linhas (ex.: "IA & MACHINE / LEARNING") */
+        .map-node.area .map-label { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; white-space: normal; width: 130px; text-align: center; line-height: 1.2; }
+        /* ícones em <i> (SVG): centraliza e fixa o tamanho */
+        .map-node i, .panel-icon i { display: flex; align-items: center; justify-content: center; }
+        .map-node i svg, .panel-icon i svg { width: 1em; height: 1em; vertical-align: 0; }
+        .map-node:hover, .map-node:focus-visible, .map-node.active { transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 16px var(--c); outline: none; }
+        /* nome da skill embaixo do círculo */
+        .map-label { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; font-size: .95rem; font-weight: 800; white-space: nowrap; pointer-events: none; }
+        /* nós da metade de cima: nome vai para cima, para fora do mapa (não cruza as linhas) */
+        .map-node.up .map-label { top: auto; bottom: 100%; margin: 0 0 5px; }
+        /* modo foco: o que não é da área escolhida fica cinza e apagado */
+        .skill-map .dim { opacity: .2; filter: grayscale(1); }
+        /* círculos apagados escurecem em vez de ficar transparentes (assim a linha não aparece por dentro deles) */
+        .skill-map .map-node.dim { opacity: 1; filter: grayscale(1) brightness(.3); }
+        .map-arc.lit, .map-line.lit { filter: drop-shadow(0 0 6px var(--c)); }
+        /* painel de detalhes */
+        .map-panel {
+            max-width: 560px;
+            min-height: 120px;
+            margin: 1.5rem auto 0;
+            background: var(--bg-3);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-left: 4px solid var(--c, var(--purple));
+            border-radius: 15px;
+            padding: 1.3rem 1.6rem;
+            text-align: left;
+            box-shadow: 0 0 15px #000;
+        }
+        .panel-head { display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem; }
+        .panel-head small { opacity: .55; font-size: .78rem; }
+        .panel-head h4 { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
+        .panel-icon { width: 44px; height: 44px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+        .panel-icon img { width: 100%; height: 100%; object-fit: contain; }
+        .panel-icon i { font-size: 2.1rem; }
+        .panel-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+        .panel-chips span { font-size: .8rem; background: var(--bg-2); border-radius: 50px; padding: .25rem .8rem; border-left: 3px solid var(--c); }
+
+        @media (max-width: 767px) {
+            .map-node { width: 42px; height: 42px; border-width: 2px; }
+            .map-node.area { width: 30px; height: 30px; }
+            .map-node.up .map-label { margin-bottom: 3px; }
+            .map-node i { font-size: 1.35rem; }
+            .map-label { font-size: .62rem; margin-top: 3px; }
+            .map-node.area .map-label { font-size: .55rem; width: 80px; }
+            .map-arc { stroke-width: 22; }
+        }
+
         /* ========== ABOUT ========== */
         #about {
             background: rgba(0, 0, 0, .2);
@@ -752,6 +838,17 @@
                 <button class="carousel-btn next" aria-label="Próximo"><i class="fa-solid fa-chevron-right"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><path fill="currentColor" d="M311.1 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L243.2 256 73.9 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></svg></i></button>
             </div>
             <div class="dots" id="dots"></div>
+
+            <!-- Mapa de skills radial: o anel, as linhas e os círculos são montados pelo script a partir do array skillTree -->
+            <div class="skill-map-wrap reveal">
+                <h3 class="map-title">MAPA DE <strong>HABILIDADES</strong></h3>
+                <p class="map-hint text-light">Passe o mouse ou toque em uma área ou habilidade</p>
+                <div class="skill-map" id="skillMap">
+                    <svg viewBox="0 0 1000 1000" id="mapSvg" aria-hidden="true"></svg>
+                    <div class="map-center">SKILLS</div>
+                </div>
+                <div class="map-panel" id="mapPanel" aria-live="polite"></div>
+            </div>
         </div>
     </section>
 
@@ -1003,6 +1100,136 @@
         track.addEventListener('scroll', () => requestAnimationFrame(updateCarousel));
         window.addEventListener('resize', buildDots);
         buildDots();
+
+        // ---------- Mapa de skills radial ----------
+        // DADOS DO MAPA: cada área tem uma cor e suas habilidades
+        // "icon" = nome igual ao do card do carrossel (o ícone é copiado de lá)
+        const skillTree = [
+            { id: 'ling', name: 'Linguagens', color: '#2ab7f6', children: [
+                { id: 'python', name: 'Python', icon: 'Python', info: 'Automações, validação de dados e APIs.' },
+                { id: 'java', name: 'Java', icon: 'Java', info: 'Orientação a objetos e sistemas bancários (projeto Core Banking).' }
+            ] },
+            { id: 'eng', name: 'Engenharia de Software', color: '#f2d03b', children: [
+                { id: 'fastapi', name: 'FastAPI', icon: 'FastAPI', info: 'APIs REST em Python.' },
+                { id: 'git', name: 'Git & GitHub', icon: 'Git & GitHub', info: 'Versionamento, PRs e code review (Formação GitHub Certification).' },
+                { id: 'devops', name: 'Azure DevOps', icon: 'Azure DevOps', info: 'Boards, repositórios e pipelines.' }
+            ] },
+            { id: 'dados', name: 'Dados & BI', color: '#2f6bff', children: [
+                { id: 'pandas', name: 'Pandas', icon: 'Pandas', info: 'Limpeza, validação e enriquecimento de planilhas.' },
+                { id: 'sql', name: 'SQL / MySQL', icon: 'MySQL', info: 'Consultas e modelagem de bancos relacionais.' },
+                { id: 'databricks', name: 'Databricks', icon: 'Databricks', info: 'Consultas e enriquecimento de dados (Databricks Fundamentals).' },
+                { id: 'powerbi', name: 'Power BI', icon: 'Power BI', info: 'Dashboards e indicadores.' },
+                { id: 'excel', name: 'Excel', icon: 'Excel', info: 'Modelagem e automação de planilhas.' }
+            ] },
+            { id: 'ia', name: 'IA & Machine Learning', color: '#e8384f', children: [
+                { id: 'sklearn', name: 'Scikit-learn', icon: 'Scikit-learn', info: 'ML clássico, como a detecção de fraude em cartão.' },
+                { id: 'llm', name: 'LLMs & RAG', icon: 'GenAI', info: 'Agente com RAG usando LangChain (projeto Smith).' }
+            ] }
+        ];
+
+        const mapEl = document.getElementById('skillMap');
+        const svgEl = document.getElementById('mapSvg');
+        const mapPanel = document.getElementById('mapPanel');
+        // raios no "mundo" de 1000 x 1000 do SVG (centro em 500, 500)
+        const R_RING = 160, R_AREA = 265, R_LEAF = 430, GAP = 6;
+
+        // ângulo (0° = topo, sentido horário) + raio -> coordenada x, y
+        function polar(deg, r) {
+            const rad = deg * Math.PI / 180;
+            return { x: 500 + r * Math.sin(rad), y: 500 - r * Math.cos(rad) };
+        }
+        // copia o ícone do card do carrossel que tem o mesmo nome (evita repetir o base64)
+        function iconFor(name) {
+            const card = items.find(c => c.querySelector('.skill-name').textContent.trim() === name);
+            return card ? card.querySelector('.flip-card-front').firstElementChild.outerHTML : '';
+        }
+        // cria um círculo HTML na posição (x, y) do SVG, convertida para %
+        function makeMapNode(data, area, isArea, p) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'map-node' + (isArea ? ' area' : '') + (p.y < 500 ? ' up' : '');
+            b.style.left = p.x / 10 + '%';
+            b.style.top = p.y / 10 + '%';
+            b.style.setProperty('--c', area.color);
+            b.dataset.area = area.id;
+            b.setAttribute('aria-label', data.name);
+            // área sem ícone mostra o nome dentro do círculo; o resto mostra o ícone + nome embaixo
+            b.innerHTML = (data.icon ? iconFor(data.icon) : '') + `<span class="map-label">${data.name}</span>`;
+            ['mouseenter', 'focus', 'click'].forEach(ev => b.addEventListener(ev, () => selectMap(area, data, b)));
+            mapEl.appendChild(b);
+        }
+
+        // monta anel, linhas e círculos
+        let svg = '';
+        // cada área ocupa um pedaço do anel proporcional ao número de skills (mínimo 2)
+        const weights = skillTree.map(a => Math.max(a.children.length, 2));
+        const totalW = weights.reduce((s, w) => s + w, 0);
+        let startDeg = 0;
+        skillTree.forEach((area, i) => {
+            const span = 360 * weights[i] / totalW;
+            const a0 = startDeg + GAP / 2, a1 = startDeg + span - GAP / 2, mid = startDeg + span / 2;
+            // arco do anel: comando "A" do SVG desenha um pedaço de círculo
+            const p0 = polar(a0, R_RING), p1 = polar(a1, R_RING);
+            svg += `<path class="map-arc" data-area="${area.id}" style="stroke:${area.color};--c:${area.color}" d="M${p0.x} ${p0.y} A${R_RING} ${R_RING} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p1.x} ${p1.y}"/>`;
+            // linha do anel até o círculo da área
+            const ringOut = polar(mid, R_RING + 13), areaP = polar(mid, R_AREA);
+            svg += `<line class="map-line" data-area="${area.id}" style="stroke:${area.color};--c:${area.color}" x1="${ringOut.x}" y1="${ringOut.y}" x2="${areaP.x}" y2="${areaP.y}"/>`;
+            makeMapNode(area, area, !area.icon, areaP);
+            // skills espalhadas dentro do pedaço da área, com folga nas pontas
+            // folga nas pontas: evita que a última skill de uma área encoste na primeira da área vizinha
+            const pad = span * 0.12 + 8, n = area.children.length;
+            area.children.forEach((leaf, k) => {
+                const deg = n === 1 ? mid : startDeg + pad + k * (span - 2 * pad) / (n - 1);
+                const leafP = polar(deg, R_LEAF);
+                svg += `<line class="map-line" data-area="${area.id}" style="stroke:${area.color};--c:${area.color}" x1="${areaP.x}" y1="${areaP.y}" x2="${leafP.x}" y2="${leafP.y}"/>`;
+                makeMapNode(leaf, area, false, leafP);
+            });
+            startDeg += span;
+        });
+        svgEl.innerHTML = svg;
+        // clicar ou passar o mouse no anel seleciona a área
+        svgEl.querySelectorAll('.map-arc').forEach(arc => {
+            const area = skillTree.find(a => a.id === arc.dataset.area);
+            ['mouseenter', 'click'].forEach(ev => arc.addEventListener(ev, () => selectMap(area, area, null)));
+        });
+
+        // destaca a área escolhida e apaga o resto
+        function selectMap(area, data, nodeEl) {
+            mapEl.querySelectorAll('[data-area]').forEach(el => {
+                const mine = el.dataset.area === area.id;
+                el.classList.toggle('dim', !mine);
+                el.classList.toggle('lit', mine && !el.classList.contains('map-node'));
+            });
+            mapEl.querySelectorAll('.map-node').forEach(el => el.classList.toggle('active', el === nodeEl));
+            renderMapPanel(area, data);
+        }
+        // volta ao estado inicial (tudo colorido) quando o mouse sai do mapa
+        function resetMap() {
+            mapEl.querySelectorAll('[data-area]').forEach(el => el.classList.remove('dim', 'lit', 'active'));
+            renderMapPanel(null, null);
+        }
+        mapEl.addEventListener('mouseleave', resetMap);
+
+        // painel: resumo geral, lista da área ou detalhe da skill
+        function renderMapPanel(area, data) {
+            mapPanel.style.setProperty('--c', area ? area.color : 'var(--purple)');
+            const chip = (name, color) => `<span style="--c:${color}">${name}</span>`;
+            if (!area) {
+                const total = skillTree.reduce((s, a) => s + a.children.length + (a.icon ? 1 : 0), 0);
+                mapPanel.innerHTML = `<div class="panel-head"><div><small>Mapa de habilidades</small><h4>${total} habilidades em ${skillTree.length} áreas</h4></div></div>
+                    <div class="panel-chips">${skillTree.map(a => chip(a.name, a.color)).join('')}</div>`;
+            } else if (data === area && !area.icon) {
+                mapPanel.innerHTML = `<div class="panel-head"><div><small>Área</small><h4>${area.name}</h4></div></div>
+                    <div class="panel-chips">${area.children.map(c => chip(c.name, area.color)).join('')}</div>`;
+            } else {
+                const trail = data === area ? 'Área' : area.name;
+                const extra = data === area ? `<div class="panel-chips">${area.children.map(c => chip(c.name, area.color)).join('')}</div>` : '';
+                mapPanel.innerHTML = `<div class="panel-head"><span class="panel-icon">${iconFor(data.icon)}</span>
+                    <div><small>${trail}</small><h4>${data.name}</h4></div></div>
+                    <p class="text-light">${data.info}</p>${extra}`;
+            }
+        }
+        renderMapPanel(null, null);
 
         // ---------- Revelar elementos ao rolar ----------
         const revealObserver = new IntersectionObserver(entries => {
