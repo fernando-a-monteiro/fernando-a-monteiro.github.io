@@ -320,7 +320,14 @@
         /* círculo da área: preenchido com a cor dela (como os pontos sólidos da referência) */
         .map-node.area { width: 44px; height: 44px; background: var(--c); }
         /* nome da área pode quebrar em 2 linhas (ex.: "IA & MACHINE / LEARNING") */
-        .map-node.area .map-label { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; white-space: normal; width: 130px; text-align: center; line-height: 1.2; }
+        .map-node.area .map-label { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; white-space: normal; width: max-content; max-width: 130px; text-align: center; line-height: 1.2; }
+        /* fundo da cor da página atrás do nome da área: a linha passa por trás e não risca o texto;
+           margin maior afasta o nome da bolinha */
+        .map-node.area .map-label { background: var(--bg); padding: 3px 7px; border-radius: 6px; margin-top: 10px; }
+        .map-node.area.up .map-label { margin: 0 0 10px; }
+        /* área apagada: troca a cor por cinza (sem filter, que escureceria o fundo do nome) */
+        .skill-map .map-node.area.dim { filter: none; opacity: 1; background: #3a3940; border-color: #3a3940; }
+        .skill-map .map-node.area.dim .map-label { color: rgba(255, 255, 255, .3); }
         /* ícones em <i> (SVG): centraliza e fixa o tamanho */
         .map-node i, .panel-icon i { display: flex; align-items: center; justify-content: center; }
         .map-node i svg, .panel-icon i svg { width: 1em; height: 1em; vertical-align: 0; }
@@ -362,7 +369,9 @@
             .map-node.up .map-label { margin-bottom: 3px; }
             .map-node i { font-size: 1.35rem; }
             .map-label { font-size: .62rem; margin-top: 3px; }
-            .map-node.area .map-label { font-size: .55rem; width: 80px; }
+            /* no celular não há espaço para o nome das áreas sem bater nas skills:
+               a cor identifica a área, e a legenda colorida fica no painel abaixo do mapa */
+            .map-node.area .map-label { display: none; }
             .map-arc { stroke-width: 22; }
         }
 
@@ -624,6 +633,10 @@
         input:focus, textarea:focus { outline: none; border-color: var(--purple); }
         textarea { resize: vertical; }
         .form-submit { margin-top: 1rem; padding: .9rem 2.5rem; text-transform: none; font-weight: 700; }
+        .form-submit:disabled { opacity: .6; cursor: wait; }
+        .form-status { margin-top: .8rem; font-size: .9rem; min-height: 1.4em; }
+        .form-status.ok { color: #5ee08a; }
+        .form-status.erro { color: #ff7a7a; }
 
         .contact-item { display: flex; align-items: center; margin-bottom: 1.4rem; word-break: break-all; }
         .icon-circle {
@@ -984,13 +997,15 @@
             <div class="contact-grid">
                 <div class="reveal">
                     <h3><strong>ENVIE UMA MENSAGEM</strong></h3>
-                    <!-- O formulário abre o app de e-mail do visitante já preenchido (funciona no GitHub Pages sem backend) -->
+                    <!-- O formulário envia pelo FormSubmit (formsubmit.co) direto para o e-mail, sem backend próprio -->
                     <form id="contactForm">
                         <div class="form-row"><input type="text" id="name" placeholder="Seu nome" required></div>
                         <div class="form-row"><input type="email" id="email" placeholder="Seu e-mail" required></div>
                         <div class="form-row"><input type="text" id="subject" placeholder="Assunto" required></div>
                         <div class="form-row"><textarea id="message" rows="5" placeholder="Mensagem" required></textarea></div>
                         <button type="submit" class="btn btn-colorful form-submit">Enviar</button>
+                        <!-- mensagem de sucesso ou erro do envio -->
+                        <p class="form-status" id="formStatus" aria-live="polite"></p>
                     </form>
                 </div>
                 <div class="reveal">
@@ -1240,15 +1255,46 @@
         }, { threshold: .15 });
         document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
 
-        // ---------- Formulário: abre o e-mail já preenchido ----------
-        document.getElementById('contactForm').addEventListener('submit', e => {
+        // ---------- Formulário: envia pelo FormSubmit direto para o seu e-mail ----------
+        // (o mailto: dependia de o visitante ter um app de e-mail instalado; sem ele, o botão não fazia nada)
+        const contactForm = document.getElementById('contactForm');
+        const formStatus = document.getElementById('formStatus');
+        contactForm.addEventListener('submit', async e => {
+            // impede o recarregamento da página: o envio é feito pelo fetch abaixo
             e.preventDefault();
-            const name = document.getElementById('name').value;
-            const email = document.getElementById('email').value;
-            const subject = document.getElementById('subject').value;
-            const message = document.getElementById('message').value;
-            const body = `${message}\n\n${name} (${email})`;
-            window.location.href = `mailto:fernando.arruda.m@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            const submitBtn = contactForm.querySelector('.form-submit');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Enviando...';
+            formStatus.textContent = '';
+            try {
+                // endpoint "ajax" do FormSubmit: recebe JSON e devolve JSON, sem sair da página
+                const resp = await fetch('https://formsubmit.co/ajax/fernando.arruda.m@gmail.com', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        nome: document.getElementById('name').value,
+                        email: document.getElementById('email').value,
+                        assunto: document.getElementById('subject').value,
+                        mensagem: document.getElementById('message').value,
+                        // campos com "_" são configurações do FormSubmit (não aparecem como dados)
+                        _subject: 'Portfólio: ' + document.getElementById('subject').value,
+                        _replyto: document.getElementById('email').value,
+                        _template: 'table'
+                    })
+                });
+                const data = await resp.json();
+                // o FormSubmit responde success como texto "true"
+                if (!resp.ok || String(data.success) !== 'true') throw new Error(data.message || 'erro');
+                formStatus.textContent = 'Mensagem enviada! Obrigado pelo contato.';
+                formStatus.className = 'form-status ok';
+                contactForm.reset();
+            } catch (err) {
+                formStatus.textContent = 'Não foi possível enviar agora. Tente pelo e-mail ao lado.';
+                formStatus.className = 'form-status erro';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Enviar';
+            }
         });
 
         document.getElementById('year').textContent = new Date().getFullYear();
