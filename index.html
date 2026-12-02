@@ -1283,13 +1283,24 @@
                     })
                 });
                 const data = await resp.json();
+                // mostra no console (F12) a resposta completa do FormSubmit, para diagnóstico
+                console.log('FormSubmit:', resp.status, data);
                 // o FormSubmit responde success como texto "true"
-                if (!resp.ok || String(data.success) !== 'true') throw new Error(data.message || 'erro');
+                if (!resp.ok || String(data.success) !== 'true') throw new Error(data.message || 'HTTP ' + resp.status);
                 formStatus.textContent = 'Mensagem enviada! Obrigado pelo contato.';
                 formStatus.className = 'form-status ok';
                 contactForm.reset();
             } catch (err) {
-                formStatus.textContent = 'Não foi possível enviar agora. Tente pelo e-mail ao lado.';
+                const motivo = String(err.message || '');
+                // 1º envio: o FormSubmit pede para ativar o formulário pelo e-mail que ele manda ao dono
+                if (/activat/i.test(motivo)) {
+                    formStatus.textContent = 'Formulário aguardando ativação: confirme no e-mail enviado pelo FormSubmit (veja o spam) e envie de novo.';
+                // página aberta como arquivo local (file://): o FormSubmit só aceita sites publicados
+                } else if (/web server/i.test(motivo) || location.protocol === 'file:') {
+                    formStatus.textContent = 'O envio só funciona no site publicado (fernando-a-monteiro.github.io), não abrindo o arquivo no computador.';
+                } else {
+                    formStatus.textContent = 'Não foi possível enviar agora (' + motivo + '). Tente pelo e-mail ao lado.';
+                }
                 formStatus.className = 'form-status erro';
             } finally {
                 submitBtn.disabled = false;
