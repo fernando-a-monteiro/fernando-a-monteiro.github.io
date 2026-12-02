@@ -281,7 +281,8 @@
 
         /* ========== MAPA DE SKILLS (radial) ========== */
         .skill-map-wrap { margin-top: 4rem; text-align: center; }
-        .map-title { font-weight: 200; font-size: 1.6rem; }
+        /* clamp: no celular encolhe (5vw), no desktop chega a 2.2rem */
+        .map-title { font-weight: 800; font-size: clamp(1.5rem, 5vw, 2.2rem); }
         .map-title strong { font-weight: 800; }
         .map-hint { font-size: .85rem; margin: .3rem 0 1.5rem; }
         /* quadrado responsivo: todas as posições são em % do tamanho dele */
@@ -1115,7 +1116,7 @@
                 { id: 'devops', name: 'Azure DevOps', icon: 'Azure DevOps', info: 'Boards, repositórios e pipelines.' }
             ] },
             { id: 'dados', name: 'Dados & BI', color: '#2f6bff', children: [
-                { id: 'pandas', name: 'Pandas', icon: 'Pandas', info: 'Limpeza, validação e enriquecimento de planilhas.' },
+                { id: 'pandas', name: 'Pandas', icon: 'Pandas', info: 'Tratamento, cruzamento e padronização de grandes volumes de dados tabulares via código replicável.' },
                 { id: 'sql', name: 'SQL / MySQL', icon: 'MySQL', info: 'Consultas e modelagem de bancos relacionais.' },
                 { id: 'databricks', name: 'Databricks', icon: 'Databricks', info: 'Consultas e enriquecimento de dados (Databricks Fundamentals).' },
                 { id: 'powerbi', name: 'Power BI', icon: 'Power BI', info: 'Dashboards e indicadores.' },
