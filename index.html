@@ -109,7 +109,7 @@
         .banner {
             height: max(600px, calc(100vw * 941 / 1672));
             container-type: size;
-            background: #000;
+            background: linear-gradient(to bottom, #000 0%, #000 75%, var(--bg) 100%);
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -129,6 +129,8 @@
                 linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
             background-size: auto, auto, 40px 40px, 40px 40px;
             animation: drift 20s linear infinite;
+            -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+            mask-image: linear-gradient(to bottom, #000 70%, transparent);
         }
         /* desenho de fundo: camada acima da grade e abaixo do texto */
         .banner::after {
@@ -1207,6 +1209,8 @@
             b.style.top = p.y / 10 + '%';
             b.style.setProperty('--c', area.color);
             b.dataset.area = area.id;
+            // skill individual (não é a própria área): marca o id para ligar o círculo à sua linha
+            if (data !== area) b.dataset.leaf = data.id;
             b.setAttribute('aria-label', data.name);
             // área sem ícone mostra o nome dentro do círculo; o resto mostra o ícone + nome embaixo
             b.innerHTML = (data.icon ? iconFor(data.icon) : '') + `<span class="map-label">${data.name}</span>`;
@@ -1236,7 +1240,7 @@
             area.children.forEach((leaf, k) => {
                 const deg = n === 1 ? mid : startDeg + pad + k * (span - 2 * pad) / (n - 1);
                 const leafP = polar(deg, R_LEAF);
-                svg += `<line class="map-line" data-area="${area.id}" style="stroke:${area.color};--c:${area.color}" x1="${areaP.x}" y1="${areaP.y}" x2="${leafP.x}" y2="${leafP.y}"/>`;
+                svg += `<line class="map-line" data-area="${area.id}" data-leaf="${leaf.id}" style="stroke:${area.color};--c:${area.color}" x1="${areaP.x}" y1="${areaP.y}" x2="${leafP.x}" y2="${leafP.y}"/>`;
                 makeMapNode(leaf, area, false, leafP);
             });
             startDeg += span;
@@ -1248,10 +1252,13 @@
             ['mouseenter', 'click'].forEach(ev => arc.addEventListener(ev, () => selectMap(area, area, null)));
         });
 
-        // destaca a área escolhida e apaga o resto
+        // destaca a área escolhida e apaga o resto;
+        // se for uma skill individual, só ela e o caminho dela até o anel ficam acesos
         function selectMap(area, data, nodeEl) {
+            const leafId = data !== area ? data.id : null;
             mapEl.querySelectorAll('[data-area]').forEach(el => {
-                const mine = el.dataset.area === area.id;
+                const mine = el.dataset.area === area.id
+                    && (!leafId || !el.dataset.leaf || el.dataset.leaf === leafId);
                 el.classList.toggle('dim', !mine);
                 el.classList.toggle('lit', mine && !el.classList.contains('map-node'));
             });
